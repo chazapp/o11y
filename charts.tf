@@ -10,6 +10,21 @@ resource "kubernetes_namespace" "eg-namespace" {
   }
 }
 
+resource "helm_release" "metrics-server" {
+  name       = "metrics-server"
+  repository = "https://kubernetes-sigs.github.io/metrics-server"
+  chart      = "metrics-server"
+  version    = "3.14.0"
+
+  namespace =  var.tools_namespace
+
+  set_list {
+    name = "args"
+    value = [
+      "--kubelet-insecure-tls"
+    ]
+  }
+}
 
 resource "helm_release" "kube-prometheus-stack" {
   name       = "kube-prometheus-stack"
