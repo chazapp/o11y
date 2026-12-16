@@ -28,7 +28,7 @@ resource "helm_release" "gateway" {
   version = "1.0.0"
   namespace = "apps"
   depends_on = [
-    helm_release.istio-gateway, kubernetes_secret.gateway-certs, null_resource.gateway_crds
+    helm_release.envoy-gateway
   ]
 }
 
