@@ -27,8 +27,8 @@ It is accessible at https://api.o11y.local/auth/
 
 ### URL-Shortner
 
-A simple url-shortner service. Its charts deploys an Envoy `kind: SecurityPolicy` resource that requires requests to this service to provide a valid JWT. This authorization mechanism is implemented by the Envoy gateway. 
-It is accessible at https://api.o11y.local/short/
+A simple url-shortner service. Its charts deploys an Envoy `kind: SecurityPolicy` resource that requires requests to this service to provide a valid JWT. This authorization mechanism is implemented by the Envoy gateway.  
+It is accessible at https://api.o11y.local/short/  
 
 ### Observability
 
@@ -36,30 +36,31 @@ The project deploys to the cluster observability tooling that allows for monitor
 
 #### Grafana
 
-A Grafana instance that provides visualizations of the cluster health is configured and available at https://o11y.local/grafana.
-It automatically provisions datasources to all observability tools.
+A Grafana instance that provides visualizations of the cluster health is configured and deployed to the cluster. It automatically provisions datasources to all observability tools.  
+Grafana is available at https://o11y.local/grafana.  
 
 #### kube-prometheus-stack
 
 The Prometheus Operator, a Prometheus instance, `kube-state-metrics` and `node-exporter` are configured and deployed to the cluster.
 The Prometheus instance scrapes metrics from all services deployed in the cluster using `kind: ServiceMonitor` owned by each service.
-The Prometheus UI is available at https://o11y.local/prometheus
+The Prometheus UI is available at https://o11y.local/prometheus  
+Alertmanager UI is available at https://o11y.local/alertmanager  
 
 #### Grafana Alloy
 
 A Grafana Alloy instance that acts as a telemetry collector is configured and deployed to the cluster.
-It uses in-cluster pod discovery capabilities to collect service emitted logs, assign labels and structured metadata to log streams and ship to the Loki instance.
+It uses in-cluster pod discovery capabilities to collect service emitted logs, assign labels and structured metadata to log streams and ship to the Loki instance.  
 It also acts as an OpenTelemetry collector endpoint to collect traces from services and ship them to Tempo.
-Its debug UI is available at https://o11y.local/alloy
+
 
 #### Grafana Loki
 
-A Grafana Loki instance that receives logs aggregated by Alloy and stores them in a in-cluster Minio S3-compatible storage.
+A Grafana Loki instance that receives logs aggregated by Alloy and stores them in a in-cluster Minio S3-compatible storage.  
 It allows for reviewing application logs in the Grafana instance.
 
 #### Grafana Tempo
 
-A Grafana Tempo instance that receives traces from Alloy and stores them in a in-cluster Minio S3-compatible storage.
+A Grafana Tempo instance that receives traces from Alloy and stores them in a in-cluster Minio S3-compatible storage.  
 It allows for reviewing distributed tracing data in the Grafana instance 
 
 
