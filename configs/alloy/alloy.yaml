@@ -9,8 +9,3 @@ alloy:
     create: false
     name: alloy-config
     key: config
-
-ingress:
-  enabled: true
-  hosts:
-    - alloy.local

@@ -15,7 +15,7 @@ resource "helm_release" "kube-prometheus-stack" {
   name       = "kube-prometheus-stack"
   repository = "https://prometheus-community.github.io/helm-charts"
   chart      = "kube-prometheus-stack"
-  version    = "58.7.2"
+  version    = "96.3.0"
   
   namespace  = var.tools_namespace
 
@@ -31,9 +31,9 @@ resource "helm_release" "kube-prometheus-stack" {
 
 resource "helm_release" "grafana" {
   name       = "grafana"
-  repository = "https://grafana.github.io/helm-charts/"
+  repository = "https://grafana-community.github.io/helm-charts"
   chart      = "grafana"
-  version    = "9.4.5"
+  version    = "15.1.0"
 
   namespace  = var.tools_namespace
 

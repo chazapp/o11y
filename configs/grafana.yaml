@@ -1,8 +1,26 @@
 serviceMonitor:
   enabled: true
 
-ingress:
-  enabled: false # Ingress are managed by the Gateway chart
+route:
+  main:
+    enabled: true
+    hostnames:
+      - o11y.local
+    parentRefs:
+    - name: o11y-gateway
+      namespace: apps
+      sectionName: https
+    matches:
+      - path:
+          type: PathPrefix
+          value: /grafana
+
+grafana.ini:
+  server:
+    domain: o11y.local
+    root_url: https://o11y.local/grafana/
+    serve_from_sub_path: true
+
 persistence:
   enabled: true
 
@@ -43,9 +61,6 @@ datasources:
             tags: [{ key: 'service.name', value: 'app'}]
           serviceMap:
             datasourceUid: prometheus
-      - name: Pyroscope
-        type: phlare
-        url: http://pyroscope:4040/
       
 extraObjects:
   - apiVersion: v1

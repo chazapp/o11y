@@ -5,6 +5,40 @@ prometheus:
     serviceMonitorSelectorNilUsesHelmValues: false
     enableRemoteWriteReceiver: true
     retention: 7d
+    routePrefix: /prometheus
+    externalUrl: https://o11y.local/prometheus
+  route:
+    main:
+      enabled: true
+      hostnames:
+        - o11y.local
+      parentRefs:
+        - name: o11y-gateway
+          namespace: apps
+          sectionName: https
+      matches:
+        - path:
+            type: PathPrefix
+            value: /prometheus
+
+alertmanager:
+  alertmanagerSpec:
+    routePrefix: /alertmanager
+    externalUrl: https://o11y.local/alertmanager
+  route:
+    main:
+      enabled: true
+      hostnames:
+        - o11y.local
+      parentRefs:
+        - name: o11y-gateway
+          namespace: apps
+          sectionName: https
+      matches:
+        - path:
+            type: PathPrefix
+            value: /alertmanager
+
 
 grafana:
   enabled: false
