@@ -82,9 +82,7 @@ func main() {
 						Domain:             domain,
 						CORSAllowedOrigins: corsOrigins,
 					}
-
-					srv.Run(ctx)
-					return nil
+					return srv.Run(ctx)
 				},
 			},
 		},

@@ -4,17 +4,12 @@ resource "kubernetes_namespace" "tools_namespace" {
   }
 }
 
-resource "kubernetes_namespace" "istio-system" {
+resource "kubernetes_namespace" "eg-namespace" {
   metadata {
-    name = "istio-system"
+    name = var.gw_namespace
   }
 }
 
-resource "kubernetes_namespace" "istio-gateway" {
-  metadata {
-    name = "istio-gateway"
-  }
-}
 
 resource "helm_release" "kube-prometheus-stack" {
   name       = "kube-prometheus-stack"
@@ -27,6 +22,10 @@ resource "helm_release" "kube-prometheus-stack" {
   values = [
     var.kube-prometheus-stack-override != null ? var.kube-prometheus-stack-override : "${file("${path.module}/configs/kube-prometheus-stack.yaml")}"
   ]
+
+  depends_on = [ 
+    helm_release.envoy-gateway
+   ]
 }
 
 
@@ -95,23 +94,6 @@ resource "helm_release" "tempo" {
   ]
 }
 
-# resource "helm_release" "pyroscope" {
-#   name       = "pyroscope"
-#   repository = "https://grafana.github.io/helm-charts/"
-#   chart      = "pyroscope"
-#   version    = "1.6.1"
-
-#   namespace  = var.tools_namespace
-
-#   values = [
-#     var.pyroscope-override != null ? var.pyroscope-override : "${file("${path.module}/configs/pyroscope.yaml")}"
-#   ]
-
-#   depends_on = [
-#     helm_release.kube-prometheus-stack
-#   ]
-# }
-
 resource "helm_release" "alloy" {
   name    = "alloy"
   repository = "https://grafana.github.io/helm-charts/"
@@ -138,38 +120,12 @@ resource "kubernetes_config_map" "alloy-config" {
   }
 }
 
-resource "null_resource" "gateway_crds" {
-  provisioner "local-exec" {
-    command = "kubectl apply --context minikube -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.3.0/standard-install.yaml"
-  }
-}
+resource "helm_release" "envoy-gateway" {
+  name = "envoy-gateway"
+  repository = "oci://docker.io/envoyproxy"
+  chart = "gateway-helm"
+  version = "1.10.1"
+ 
+  namespace = var.gw_namespace
 
-resource "helm_release" "istio-base" {
-  name = "istio-base"
-  repository = "https://istio-release.storage.googleapis.com/charts"
-  chart = "base"
-  namespace = "istio-system"
-  depends_on = [ 
-    null_resource.gateway_crds
-  ]
-}
-
-resource "helm_release" "istiod" {
-  name = "istiod"
-  repository = "https://istio-release.storage.googleapis.com/charts"
-  chart = "istiod"
-  namespace = "istio-system"
-  depends_on = [ 
-    helm_release.istio-base
-  ]
-}
-
-resource "helm_release" "istio-gateway" {
-  name = "istio-gateway"
-  repository = "https://istio-release.storage.googleapis.com/charts"
-  chart = "gateway"
-  namespace = "istio-gateway"
-  depends_on = [ 
-    helm_release.istiod
-  ]
 }

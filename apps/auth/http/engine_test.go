@@ -53,13 +53,16 @@ func setupTestRouter(t *testing.T) (*gin.Engine, *AuthRouter) {
 	if err != nil {
 		t.Fatalf("Failed to write private key file: %v", err)
 	}
-	defer os.Remove(privKeyPath)
 
 	err = os.WriteFile(pubKeyPath, []byte(publicKeyJSON), 0600)
 	if err != nil {
 		t.Fatalf("Failed to write public key file: %v", err)
 	}
-	defer os.Remove(pubKeyPath)
+
+	defer func() {
+		_ = os.Remove(privKeyPath)
+		_ = os.Remove(pubKeyPath)
+	}()
 
 	srv := AuthServer{
 		Port:              8080,
@@ -70,9 +73,15 @@ func setupTestRouter(t *testing.T) (*gin.Engine, *AuthRouter) {
 		Domain:            "localhost",
 	}
 
-	authRouter := NewAuthRouter(&srv, true)
+	authRouter, err := NewAuthRouter(&srv, true)
+	if err != nil {
+		t.Fatalf("Failed to create AuthRouter: %v", err)
+	}
 	authRouter.db = db // Use the in-memory database for testing
-	db.AutoMigrate(&models.User{})
+	err = db.AutoMigrate(&models.User{})
+	if err != nil {
+		t.Fatalf("Failed to AutoMigrate database: %v", err)
+	}
 	engine := gin.Default()
 
 	engine.POST("/register", authRouter.Register)
@@ -83,7 +92,6 @@ func setupTestRouter(t *testing.T) (*gin.Engine, *AuthRouter) {
 		}
 		c.JSON(200, jwks)
 	})
-
 	return engine, authRouter
 }
 

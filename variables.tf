@@ -4,6 +4,12 @@ variable "tools_namespace" {
     default = "monitoring"
 }
 
+variable "gw_namespace" {
+    description = "Namespace to install gateway controllers"
+    type = string
+    default = "gw-system"
+}
+
 variable "kube-prometheus-stack-override" {
     description = "Override values.yaml for Kube-Prometeus-Stack Helm Chart"
     type        = any

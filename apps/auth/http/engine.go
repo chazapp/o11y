@@ -44,10 +44,10 @@ type AuthRequest struct {
 	Password string `json:"password"`
 }
 
-func NewAuthRouter(authServerCfg *AuthServer, testing bool) *AuthRouter {
+func NewAuthRouter(authServerCfg *AuthServer, testing bool) (*AuthRouter, error) {
 	jwkPrivate, jwkPublic, err := jwt.LoadJWTKeys(authServerCfg.JwtPrivateKeyPath, authServerCfg.JwtPublicKeyPath)
 	if err != nil {
-		log.Fatalf("failed to load JWT keys: %v", err)
+		return nil, fmt.Errorf("failed to load JWT keys: %v", err)
 	}
 	var db *gorm.DB
 	if !testing {
@@ -55,7 +55,11 @@ func NewAuthRouter(authServerCfg *AuthServer, testing bool) *AuthRouter {
 		if err != nil {
 			log.Fatalf("failed to connect to database: %v", err)
 		}
-		db.AutoMigrate(&models.User{})
+		err := db.AutoMigrate(&models.User{})
+		if err != nil {
+			return nil, fmt.Errorf("failed to automigrate db: %v", err)
+		}
+
 	}
 
 	return &AuthRouter{
@@ -63,7 +67,7 @@ func NewAuthRouter(authServerCfg *AuthServer, testing bool) *AuthRouter {
 		db:         db,
 		jwkPublic:  jwkPublic,
 		jwkPrivate: jwkPrivate,
-	}
+	}, nil
 }
 
 func (r *AuthRouter) Register(c *gin.Context) {
@@ -188,7 +192,11 @@ func (c *AuthServer) Run(ctx context.Context) error {
 	corsConfig.AllowCredentials = true
 	engine.Use(cors.New(corsConfig))
 
-	authRouter := NewAuthRouter(c, false)
+	authRouter, err := NewAuthRouter(c, false)
+
+	if err != nil {
+		return fmt.Errorf("failed to create AuthRouter: %v", err)
+	}
 
 	engine.POST("/register", authRouter.Register)
 	engine.POST("/login", authRouter.Login)

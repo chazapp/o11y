@@ -38,13 +38,11 @@ func TestJWTFlow(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to write private key file: %v", err)
 	}
-	defer os.Remove(privKeyPath)
 
 	err = os.WriteFile(pubKeyPath, []byte(publicKeyJSON), 0600)
 	if err != nil {
 		t.Fatalf("Failed to write public key file: %v", err)
 	}
-	defer os.Remove(pubKeyPath)
 
 	// Test loading keys
 	jwkPriv, jwkPub, err := LoadJWTKeys(privKeyPath, pubKeyPath)
@@ -93,4 +91,7 @@ func TestJWTFlow(t *testing.T) {
 	if err == nil {
 		t.Error("Expected error for invalid token, got nil")
 	}
+
+	_ = os.Remove(privKeyPath)
+	_ = os.Remove(pubKeyPath)
 }

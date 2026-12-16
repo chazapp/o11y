@@ -1,0 +1,27 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: {{ .Release.Name }}
+  jwt:
+    providers:
+      - name: o11y
+        issuer: o11y
+        remoteJWKS:
+          uri: http://auth.apps:8080/.well-known/jwks.json
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: "allow"
+        action: Allow
+        principal:
+          jwt:
+            provider: o11y
+            claims:
+              - name: iss
+                values: ["o11y"]

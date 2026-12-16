@@ -1,3 +1,12 @@
+image:
+  repository: docker.io/pgsty/minio
+  tag: RELEASE.2026-08-04T00-00-00Z
+
+mcImage:
+  repository: docker.io/pgsty/mc
+  tag: RELEASE.2026-12-07T07-00-00Z
+  pullPolicy: IfNotPresent
+
 mode: standalone
 replicas: 1
 drivesPerNode: 2
