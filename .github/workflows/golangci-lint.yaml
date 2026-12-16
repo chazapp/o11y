@@ -15,13 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup Golang
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: stable
           cache-dependency-path:
-            apps/wall_api/go.sum
+            apps/auth/go.sum
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v8
         with:
@@ -30,4 +30,3 @@ jobs:
           # When `install-mode` is `goinstall` the value can be v1.2.3, `latest`, or the hash of a commit.
           version: v2.2.2
           working-directory: apps/auth
-          #args: --timeout=30m --config=apps/wall_api/.golangci.yml --issues-exit-code=0 
