@@ -2,7 +2,7 @@ name: golangci-lint
 on:
   push:
     paths:
-      - apps/wall_api/**
+      - apps/auth/**
   pull_request:
 
 permissions:
@@ -29,5 +29,5 @@ jobs:
           # When `install-mode` is `binary` (default) the value can be v1.2 or v1.2.3 or `latest` to use the latest version.
           # When `install-mode` is `goinstall` the value can be v1.2.3, `latest`, or the hash of a commit.
           version: v2.2.2
-          working-directory: apps/wall_api
+          working-directory: apps/auth
           #args: --timeout=30m --config=apps/wall_api/.golangci.yml --issues-exit-code=0 
