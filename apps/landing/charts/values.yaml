@@ -11,10 +11,17 @@ service:
 
 authURL: https://api.o11y.local/auth
 
-httproute:
-  enabled: true
-  hosts:
-    - host: o11y.local
-      paths:
-        - path: /
-          pathType: PathPrefix
+route:
+  main:
+    enabled: true
+    hostnames:
+      - o11y.local
+    parentRefs:
+      - name: o11y-gateway
+        namespace: apps
+        sectionName: https
+    matches:
+      - path:
+          type: PathPrefix
+          value: /
+    filters: []

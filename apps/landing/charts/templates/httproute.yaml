@@ -1,27 +1,41 @@
-{{- if .Values.httproute.enabled -}}
+{{- range $name, $route := .Values.route }}
+{{- if $route.enabled }}
+---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: landing
+  name: {{ $.Release.Name }}{{- if ne $name "main" }}-{{ $name }}{{- end }}
+  labels:
+    {{- include "landing.labels" $ | nindent 4 }}
 spec:
+  {{- with $route.parentRefs }}
   parentRefs:
-  - name: o11y-gateway
-    kind: Gateway
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with $route.hostnames }}
   hostnames:
-  {{- range .Values.httproute.hosts }}
-    - {{ .host | quote }}
+    {{- toYaml . | nindent 4 }}
   {{- end }}
   rules:
-  {{- range .Values.httproute.hosts }}
-  - matches:
-    {{- range .paths }}
-    - path:
-        type: {{ .pathType }}
-        value: {{ .path }}
+    {{- if $route.rules }}
+      {{- toYaml $route.rules | nindent 4 }}
+    {{- else }}
+    - matches:
+      {{- if $route.matches }}
+        {{- toYaml $route.matches | nindent 8 }}
+      {{- else }}
+        - path:
+            type: PathPrefix
+            value: /
+      {{- end }}
+      {{- with $route.filters }}
+      filters:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      backendRefs:
+        - name: {{ $.Release.Name }}
+          kind: Service
+          port: {{ $.Values.service.port }}
     {{- end }}
-    backendRefs:
-    - name: {{ $.Release.Name }}-landing
-      kind: Service
-      port: {{ $.Values.service.port }}
-  {{- end }}
+{{- end }}
 {{- end }}

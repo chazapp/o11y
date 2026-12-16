@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Release.Name }}-landing
+  name: {{ .Release.Name }}
   labels:
     {{- include "landing.labels" . | nindent 4 }}
 spec:
@@ -12,5 +12,5 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app: landing
+    app: {{ .Release.Name }}
     {{- include "landing.selectorLabels" . | nindent 4 }}

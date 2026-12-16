@@ -12,13 +12,19 @@ service:
   type: ClusterIP
   port: 8080
 
-gateway:
-  enabled: true
-  hosts:
-    - host: api.o11y.local
-      paths:
-        - path: /short
-          pathType: PathPrefix
+route:
+  main:
+    enabled: true
+    hostnames:
+      - api.o11y.local
+    parentRefs:
+      - name: o11y-gateway
+        namespace: apps
+        sectionName: https
+    matches:
+      - path:
+          type: PathPrefix
+          value: /short
 
 postgresql:
   name: url-shortner-postgresql
