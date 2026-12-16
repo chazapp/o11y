@@ -9,3 +9,10 @@ alloy:
     create: false
     name: alloy-config
     key: config
+  extraPorts:
+    - name: "otlp-grpc"
+      port: 4317
+      targetPort: 4317
+    - name: "otlp-http"
+      targetPort: 4318
+      port: 4318
