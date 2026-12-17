@@ -2,7 +2,6 @@ package observability
 
 import (
 	"context"
-	"errors"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
@@ -12,23 +11,6 @@ import (
 )
 
 func setupOTelSDK(ctx context.Context) (func(context.Context) error, error) {
-	var shutdownFuncs []func(context.Context) error
-	var err error
-
-	shutdown := func(ctx context.Context) error {
-		var err error
-		for _, fn := range shutdownFuncs {
-			err = errors.Join(err, fn(ctx))
-		}
-		shutdownFuncs = nil
-		return err
-	}
-
-	// handleErr calls shutdown for cleanup and makes sure that all errors are returned.
-	handleErr := func(inErr error) {
-		err = errors.Join(inErr, shutdown(ctx))
-	}
-
 	res, resErr := resource.New(
 		ctx,
 		resource.WithService(),
@@ -40,24 +22,19 @@ func setupOTelSDK(ctx context.Context) (func(context.Context) error, error) {
 		resource.WithContainer(),
 	)
 	if resErr != nil {
-		handleErr(resErr)
-		return shutdown, resErr
+		return nil, resErr
 	}
 
-	// Set up propagator.
 	prop := newPropagator()
 	otel.SetTextMapPropagator(prop)
 
-	// Set up trace provider.
 	tracerProvider, err := newTracerProvider(ctx, res)
 	if err != nil {
-		handleErr(err)
-		return shutdown, err
+		return nil, err
 	}
-	shutdownFuncs = append(shutdownFuncs, tracerProvider.Shutdown)
 	otel.SetTracerProvider(tracerProvider)
 
-	return shutdown, err
+	return tracerProvider.Shutdown, err
 }
 
 func newPropagator() propagation.TextMapPropagator {
