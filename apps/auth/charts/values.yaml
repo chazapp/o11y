@@ -37,7 +37,8 @@ extraEnv:
     value: auth
   - name: OTEL_EXPORTER_OTLP_ENDPOINT
     value: "alloy.monitoring:4317"
-
+  - name: OTEL_EXPORTER_OTLP_INSECURE
+    value: "true"
 secrets:
   jwt:
     privateKey: |

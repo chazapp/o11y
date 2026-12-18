@@ -1,0 +1,14 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: proxy-config
+spec:
+  telemetry:
+    tracing:
+      samplingRate: 100
+      provider:
+        backendRefs:
+        - name: alloy
+          namespace: monitoring
+          port: 4317
+        type: OpenTelemetry
