@@ -40,6 +40,9 @@ spec:
               value: "release"
             - name: POSTGRES_URL
               value: "postgresql://{{ .Values.postgresql.user }}:{{ .Values.postgresql.password }}@{{ .Values.postgresql.serviceName }}:5432/{{ .Values.postgresql.database }}"
+          {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.service.port }}

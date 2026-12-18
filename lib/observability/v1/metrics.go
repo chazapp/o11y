@@ -1,6 +1,9 @@
 package observability
 
-import "github.com/prometheus/client_golang/prometheus"
+import (
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/collectors"
+)
 
 type Metrics struct {
 	httpRequestsTotal   *prometheus.CounterVec
@@ -19,7 +22,10 @@ func setupPrometheusMetrics() (Metrics, *prometheus.Registry) {
 	}, []string{"method", "path"})
 
 	reg := prometheus.NewRegistry()
-	reg.MustRegister(t, d)
+	reg.MustRegister(t, d,
+		collectors.NewGoCollector(),
+		collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
+	)
 	metrics := Metrics{
 		httpRequestsTotal:   t,
 		httpRequestDuration: d,

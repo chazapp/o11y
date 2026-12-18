@@ -3,15 +3,19 @@ package http
 import (
 	"context"
 	"fmt"
-	"log"
 	"net/http"
+	"os/signal"
 	"strings"
+	"syscall"
+	"time"
 
 	"github.com/chazapp/o11y/apps/auth/jwt"
 	"github.com/chazapp/o11y/apps/auth/models"
+	o11y "github.com/chazapp/o11y/lib/observability/v1"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/go-jose/go-jose/v4"
+	"github.com/rs/zerolog/log"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -53,7 +57,7 @@ func NewAuthRouter(authServerCfg *AuthServer, testing bool) (*AuthRouter, error)
 	if !testing {
 		db, err = gorm.Open(postgres.Open(authServerCfg.DbConn), &gorm.Config{})
 		if err != nil {
-			log.Fatalf("failed to connect to database: %v", err)
+			log.Fatal().Err(err).Msg("failed to connect to database")
 		}
 		err := db.AutoMigrate(&models.User{})
 		if err != nil {
@@ -117,7 +121,8 @@ func (r *AuthRouter) Login(c *gin.Context) {
 	}
 	token, err := jwt.GenerateJWT("24h", user.Email, r.jwkPrivate)
 	if err != nil {
-		log.Printf("failed to generate JWT: %v", err)
+		log.Error().Err(err).Msg("failed to generate JWT")
+		c.Error(err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
 		return
 	}
@@ -182,10 +187,25 @@ func (r *AuthRouter) AuthMiddleware() gin.HandlerFunc {
 
 func (c *AuthServer) Run(ctx context.Context) error {
 	engine := gin.New()
+	o11yMW, shutdownFuncs, err := o11y.NewObservabilityMiddleware(
+		ctx,
+		o11y.WithLogFormat("json"),
+		o11y.WithSkipPaths([]string{"/health", "/metrics"}),
+	)
+
+	defer func() {
+		for _, f := range shutdownFuncs {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if err := f(ctx); err != nil {
+				log.Error().Err(err).Msg("fail to run shutdown func")
+			}
+		}
+		log.Info().Msg("Shutdown gracefully")
+	}()
+
+	engine.Use(o11yMW)
 	engine.Use(gin.Recovery())
-	engine.Use(gin.LoggerWithConfig(gin.LoggerConfig{
-		SkipPaths: []string{"/health", "/metrics", "/.well-known/jwks.json"},
-	}))
 
 	corsConfig := cors.DefaultConfig()
 	corsConfig.AllowOrigins = c.CORSAllowedOrigins
@@ -213,5 +233,18 @@ func (c *AuthServer) Run(ctx context.Context) error {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
 
-	return engine.Run(fmt.Sprintf("%s:%d", c.Host, c.Port))
+	srv := &http.Server{
+		Addr:    fmt.Sprintf("%s:%d", c.Host, c.Port),
+		Handler: engine,
+	}
+	shutdownFuncs = append(shutdownFuncs, srv.Shutdown)
+	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer cancel()
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatal().Err(err).Msg("listen")
+		}
+	}()
+	<-ctx.Done()
+	return nil
 }
