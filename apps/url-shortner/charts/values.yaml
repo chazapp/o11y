@@ -5,7 +5,7 @@ labels:
 
 image:
   repository: ghcr.io/chazapp/o11y/url-shortner
-  tag: 1.0.2
+  tag: 1.1.0
   pullPolicy: IfNotPresent
 
 service:
@@ -25,6 +25,8 @@ route:
       - path:
           type: PathPrefix
           value: /short
+
+extraEnv: []
 
 postgresql:
   name: url-shortner-postgresql
