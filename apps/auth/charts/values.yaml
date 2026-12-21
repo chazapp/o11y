@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/chazapp/o11y/auth
-  tag: 1.3.1
+  tag: 1.3.2
   pullPolicy: IfNotPresent
 
 service:
@@ -32,13 +32,8 @@ postgresql:
   storageClassName: standard
   storageSize: 1Gi
 
-extraEnv:
-  - name: OTEL_SERVICE_NAME
-    value: auth
-  - name: OTEL_EXPORTER_OTLP_ENDPOINT
-    value: "alloy.monitoring:4317"
-  - name: OTEL_EXPORTER_OTLP_INSECURE
-    value: "true"
+extraEnv: []
+
 secrets:
   jwt:
     privateKey: |

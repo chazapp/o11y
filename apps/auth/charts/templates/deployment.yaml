@@ -40,6 +40,14 @@ spec:
               value: "release"
             - name: POSTGRES_URL
               value: "postgresql://{{ .Values.postgresql.user }}:{{ .Values.postgresql.password }}@{{ .Values.postgresql.serviceName }}:5432/{{ .Values.postgresql.database }}"
+            - name: OTEL_SERVICE_NAME
+              value: auth
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "alloy.monitoring:4317"
+            - name: OTEL_EXPORTER_OTLP_INSECURE
+              value: "true"
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "service.version={{ .Values.image.tag }},container.image.name={{ .Values.image.repository }},container.image.tags={{ .Values.image.tag }}"
           {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
