@@ -36,7 +36,7 @@ datasources:
       - name: Prometheus
         type: prometheus
         uid: prometheus
-        url: http://kube-prometheus-stack-prometheus:9090
+        url: http://kube-prometheus-stack-prometheus:9090/prometheus
         isDefault: true
       - name: Loki
         uid: loki
@@ -58,7 +58,7 @@ datasources:
             spanStartTimeShift: '-1h'
             spanEndTimeShift: '1h'
             filterByTraceID: true
-            tags: [{ key: 'service.name', value: 'app'}]
+            tags: [{ key: 'service.name', value: 'service_name'}]
           serviceMap:
             datasourceUid: prometheus
       
