@@ -11,5 +11,9 @@ spec:
       targetPort: http
       protocol: TCP
       name: http
+    - port: 4444
+      targetPort: ops
+      protocol: TCP
+      name: ops
   selector:
     {{- include "auth.selectorLabels" . | nindent 4 }}
