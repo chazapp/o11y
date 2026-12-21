@@ -62,9 +62,9 @@ resource "helm_release" "grafana" {
 
 resource "helm_release" "loki" {
   name       = "loki"
-  repository = "https://grafana.github.io/helm-charts/"
+  repository = "https://grafana-community.github.io/helm-charts"
   chart      = "loki"
-  version    = "6.31.0"
+  version    = "22.6.0"
 
   namespace  = var.tools_namespace
 

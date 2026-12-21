@@ -1,4 +1,6 @@
-deploymentMode: SimpleScalable
+deploymentMode: Monolithic
+singleBinary:
+  replicas: 1
 
 loki:
   auth_enabled: false
@@ -27,23 +29,13 @@ loki:
       accessKeyId: loki
       secretAccessKey: lokiloki
       insecure: true
-backend:
-  replicas: 1
-read:
-  replicas: 1
-write:
-  replicas: 1
 
-gateway:
-  verboseLogging: false
-  ingress:
-    enabled: true
-    hosts:
-      - host: loki.local
-        paths:
-          - path: /
-            pathType: Prefix
-    tls: []
+backend:
+  replicas: 0
+read:
+  replicas: 0
+write:
+  replicas: 0
 
 test:
   enabled: false
