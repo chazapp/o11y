@@ -28,7 +28,6 @@ spec:
             - "--host=0.0.0.0"
             - "--jwt-priv=/keys/private.json"
             - "--jwt-pub=/keys/public.json"
-            - "--db=$(POSTGRES_URL)"
             - "--cors-origins=https://o11y.local"
             - "--domain=api.o11y.local"
           volumeMounts:
