@@ -3,13 +3,20 @@ package http
 import (
 	"context"
 	"fmt"
-	"log"
+
 	"math/rand/v2"
+	"net/http"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/chazapp/apps/url-shortner/models"
+	o11y "github.com/chazapp/o11y/lib/observability/v1"
 	"github.com/gin-gonic/gin"
+	"github.com/rs/zerolog/log"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"gorm.io/plugin/opentelemetry/tracing"
 )
 
 type URLShortnerRouter struct {
@@ -23,7 +30,10 @@ type CreateShortLinkRequest struct {
 func NewURLShortnerRouter(dbConn string) *URLShortnerRouter {
 	db, err := gorm.Open(postgres.Open(dbConn), &gorm.Config{})
 	if err != nil {
-		log.Fatalf("failed to connect to database: %v", err)
+		log.Error().Err(err).Msg("gorm: failed to connect to database")
+	}
+	if err := db.Use(tracing.NewPlugin(tracing.WithoutMetrics())); err != nil {
+		log.Fatal().Err(err).Msg("gorm: failed to enable tracing plugin")
 	}
 	db.AutoMigrate(&models.ShortLink{})
 	return &URLShortnerRouter{
@@ -31,22 +41,56 @@ func NewURLShortnerRouter(dbConn string) *URLShortnerRouter {
 	}
 }
 
+func Shutdown(shutdownFuncs []func(context.Context) error) {
+	for _, f := range shutdownFuncs {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := f(ctx); err != nil {
+			log.Error().Err(err).Msg("fail to run shutdown func")
+		}
+	}
+	log.Info().Msg("Shutdown gracefully")
+}
+
 func Run(ctx context.Context, port int, host string, db string) error {
 	engine := gin.New()
+	o11yMW, shutdownFuncs, err := o11y.NewObservabilityMiddleware(
+		ctx,
+		o11y.WithLogFormat("json"),
+		o11y.WithSkipPaths([]string{"/health", "/metrics"}),
+	)
+	if err != nil {
+		return fmt.Errorf("failed to create Observability middleware: %v", err)
+	}
+
+	engine.Use(o11yMW)
 	engine.Use(gin.Recovery())
-	engine.Use(gin.LoggerWithConfig(gin.LoggerConfig{
-		SkipPaths: []string{"/health", "/metrics"},
-	}))
+
 	urlShortnerRouter := NewURLShortnerRouter(db)
 
 	engine.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
-
 	engine.POST("/", urlShortnerRouter.CreateShortLink)
 	engine.GET("/s/:short_url", urlShortnerRouter.GetShortLink)
+	srv := &http.Server{
+		Addr:    fmt.Sprintf("%s:%d", host, port),
+		Handler: engine,
+	}
+	shutdownFuncs = append(shutdownFuncs, srv.Shutdown)
+	defer Shutdown(shutdownFuncs)
 
-	return engine.Run(fmt.Sprintf("%s:%d", host, port))
+	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer cancel()
+
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatal().Err(err).Msg("listen")
+		}
+	}()
+
+	<-ctx.Done()
+	return nil
 }
 
 func generateShortURL() string {
@@ -79,7 +123,7 @@ func (r *URLShortnerRouter) CreateShortLink(c *gin.Context) {
 		ShortURL: generateShortURL(),
 		Author:   getAuthorFromJWTClaims(c),
 	}
-	if err := r.db.Create(&shortLink).Error; err != nil {
+	if err := r.db.WithContext(c.Request.Context()).Create(&shortLink).Error; err != nil {
 		c.JSON(500, gin.H{"error": "Failed to create short link"})
 		return
 	}
@@ -89,7 +133,7 @@ func (r *URLShortnerRouter) CreateShortLink(c *gin.Context) {
 func (r *URLShortnerRouter) GetShortLink(c *gin.Context) {
 	shortURL := c.Param("short_url")
 	var shortLink models.ShortLink
-	if err := r.db.Where("short_url = ?", shortURL).First(&shortLink).Error; err != nil {
+	if err := r.db.WithContext(c.Request.Context()).Where("short_url = ?", shortURL).First(&shortLink).Error; err != nil {
 		c.JSON(404, gin.H{"error": "Short link not found"})
 		return
 	}
