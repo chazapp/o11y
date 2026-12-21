@@ -7,6 +7,8 @@ prometheus:
     retention: 7d
     routePrefix: /prometheus
     externalUrl: https://o11y.local/prometheus
+    enableFeatures:
+      - exemplar-storage
   route:
     main:
       enabled: true
