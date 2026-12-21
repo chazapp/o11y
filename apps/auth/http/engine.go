@@ -88,6 +88,9 @@ func (c *AuthServer) Run(ctx context.Context) error {
 		o11y.WithLogFormat("json"),
 		o11y.WithSkipPaths([]string{"/health", "/metrics"}),
 	)
+	if err != nil {
+		return fmt.Errorf("failed to create Observability middleware: %v", err)
+	}
 
 	engine.Use(o11yMW)
 	engine.Use(gin.Recovery())

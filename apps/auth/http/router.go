@@ -107,7 +107,7 @@ func (r *AuthRouter) Login(c *gin.Context) {
 	token, err := jwt.GenerateJWT("24h", user.Email, r.jwkPrivate)
 	if err != nil {
 		log.Error().Err(err).Msg("failed to generate JWT")
-		c.Error(err)
+		_ = c.Error(err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
 		return
 	}
