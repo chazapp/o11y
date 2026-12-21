@@ -38,6 +38,12 @@ datasources:
         uid: prometheus
         url: http://kube-prometheus-stack-prometheus:9090/prometheus
         isDefault: true
+        jsonData:
+          exemplarTraceIdDestinations:
+            - name: trace_id
+              datasourceUid: tempo
+              urlDisplayLabel: "View Trace"
+
       - name: Loki
         uid: loki
         type: loki
