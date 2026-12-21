@@ -60,7 +60,7 @@ func (r *AuthRouter) AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 		var user models.User
-		if err := r.db.Where("email = ?", claims.Email).First(&user).Error; err != nil {
+		if err := r.db.WithContext(c.Request.Context()).Where("email = ?", claims.Email).First(&user).Error; err != nil {
 			cleanup(c)
 			return
 

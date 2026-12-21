@@ -74,7 +74,7 @@ func (r *AuthRouter) Register(c *gin.Context) {
 		Email:    req.Email,
 		Password: string(hashedPassword),
 	}
-	if err := r.db.Create(&user).Error; err != nil {
+	if err := r.db.WithContext(c.Request.Context()).Create(&user).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -96,7 +96,7 @@ func (r *AuthRouter) Login(c *gin.Context) {
 		return
 	}
 	var user models.User
-	if err := r.db.Where("email = ?", req.Email).First(&user).Error; err != nil {
+	if err := r.db.WithContext(c.Request.Context()).Where("email = ?", req.Email).First(&user).Error; err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
 		return
 	}
