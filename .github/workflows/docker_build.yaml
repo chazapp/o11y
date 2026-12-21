@@ -42,14 +42,20 @@ jobs:
             type=semver,pattern={{major}}
             type=sha
 
+      - name: Compute git version tag
+        run: echo "version=$(git describe --tags)" >> $GITHUB_OUTPUT
+        id: git-tag
+
       - name: Build and push Docker 
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: ./apps/auth/
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           platforms: linux/amd64,linux/arm64
+          build-args:
+            VERSION=${{ steps.git-tag.outputs.version }}
 
       - name: Container scan
         continue-on-error: true
