@@ -73,7 +73,7 @@ func GenerateJWT(duration, email string, jwkPrivate jose.JSONWebKey) (string, er
 
 // VerifyJWT validates a JWT token and returns the claims if valid
 func VerifyJWT(tokenString string, jwkPublic jose.JSONWebKey) (*Claims, error) {
-	sig, err := jose.ParseSigned(tokenString, []jose.SignatureAlgorithm{jose.RS256})
+	sig, err := jose.ParseSignedCompact(tokenString, []jose.SignatureAlgorithm{jose.RS256})
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse token: %w", err)
 	}
