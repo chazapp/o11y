@@ -37,7 +37,8 @@ resource "helm_release" "auth" {
   namespace = "apps"
   depends_on = [
     helm_release.gateway,
-    data.external.keygen
+    data.external.keygen,
+    helm_release.kube-prometheus-stack
   ]
 
   set_sensitive {
