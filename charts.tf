@@ -143,4 +143,7 @@ resource "helm_release" "envoy-gateway" {
  
   namespace = var.gw_namespace
 
+  depends_on = [
+    helm_release.kube-prometheus-stack
+  ]
 }

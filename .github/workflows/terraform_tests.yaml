@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.13.4
@@ -26,3 +27,11 @@ jobs:
       - run: minikube tunnel &> /dev/null &
       - run: terraform init
       - run: terraform apply -auto-approve
+      - name: Post deploy smoke tests
+        run: |
+          ADDR=$(kubectl get gateway o11y-gateway -o=jsonpath='{.status.addresses[0].value}' -n apps)
+          printf "\n$ADDR o11y.local\n" | sudo tee -a /etc/hosts > /dev/null
+          printf "\n$ADDR api.o11y.local\n" | sudo tee -a /etc/hosts > /dev/null
+          cd loadtests/smoke
+          pip install -r requirements.txt
+          python k8s-smoke-test.py

@@ -1,0 +1,6 @@
+certifi==2026.11.20
+charset-normalizer==3.5.3
+Faker==40.83.0
+idna==3.22
+requests==2.34.2
+urllib3==2.8.1
