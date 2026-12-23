@@ -9,9 +9,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/chazapp/o11y/apps/auth/jwt"
-	"github.com/chazapp/o11y/apps/auth/models"
 	o11y "github.com/chazapp/o11y/lib/observability/v1"
+	"github.com/chazapp/o11y/services/auth/jwt"
+	"github.com/chazapp/o11y/services/auth/models"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/go-jose/go-jose/v4"

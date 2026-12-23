@@ -10,8 +10,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/chazapp/apps/url-shortner/models"
 	o11y "github.com/chazapp/o11y/lib/observability/v1"
+	"github.com/chazapp/services/url-shortner/models"
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog/log"
 	"gorm.io/driver/postgres"

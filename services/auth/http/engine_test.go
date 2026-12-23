@@ -8,7 +8,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/chazapp/o11y/apps/auth/models"
+	"github.com/chazapp/o11y/services/auth/models"
 	"github.com/gin-gonic/gin"
 	"github.com/go-jose/go-jose/v4"
 	"gorm.io/driver/sqlite"

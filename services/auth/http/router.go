@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/chazapp/o11y/apps/auth/jwt"
-	"github.com/chazapp/o11y/apps/auth/models"
+	"github.com/chazapp/o11y/services/auth/jwt"
+	"github.com/chazapp/o11y/services/auth/models"
 	"github.com/gin-gonic/gin"
 	"github.com/go-jose/go-jose/v4"
 	"github.com/rs/zerolog/log"

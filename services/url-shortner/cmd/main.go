@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/chazapp/apps/url-shortner/http"
+	"github.com/chazapp/services/url-shortner/http"
 	"github.com/urfave/cli/v3"
 )
 

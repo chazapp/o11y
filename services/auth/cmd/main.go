@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/chazapp/o11y/apps/auth/http"
+	"github.com/chazapp/o11y/services/auth/http"
 	"github.com/urfave/cli/v3"
 )
 
