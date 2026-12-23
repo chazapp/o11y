@@ -4,7 +4,13 @@ on:
     tags:
       - 'v*.*.*'
 jobs:
-  build-auth:
+  build-matrix:
+    strategy:
+      matrix:
+        svc:
+          - auth
+          - landing
+          - url-shortner
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -32,7 +38,7 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: |
-            ghcr.io/chazapp/o11y/auth
+            ghcr.io/chazapp/o11y/${{ matrix.svc }}
           tags: |
             type=schedule
             type=ref,event=branch
@@ -49,7 +55,7 @@ jobs:
       - name: Build and push Docker 
         uses: docker/build-push-action@v7
         with:
-          context: ./apps/auth/
+          context: ./apps/${{ matrix.svc }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -61,4 +67,4 @@ jobs:
         continue-on-error: true
         uses: azure/container-scan@v0
         with:
-          image-name: ghcr.io/chazapp/o11y/auth:latest
+          image-name: ghcr.io/chazapp/o11y/${{ matrix.svc }}:latest
