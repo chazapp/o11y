@@ -17,6 +17,7 @@ jobs:
         with:
           go-version: 'stable'
           check-latest: true
+          cache-dependency-path: services/{{ matrix.svc }}/go.sum
 
       - name: Install dependencies
         run: |
