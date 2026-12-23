@@ -32,6 +32,6 @@ jobs:
           ADDR=$(kubectl get gateway o11y-gateway -o=jsonpath='{.status.addresses[0].value}' -n apps)
           printf "\n$ADDR o11y.local\n" | sudo tee -a /etc/hosts > /dev/null
           printf "\n$ADDR api.o11y.local\n" | sudo tee -a /etc/hosts > /dev/null
-          cd loadtests/smoke
+          cd tests/smoke
           pip install -r requirements.txt
           python k8s-smoke-test.py
