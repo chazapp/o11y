@@ -26,6 +26,6 @@ jobs:
 
       - name: Run tests
         run: |
-          cd apps/${{ matrix.svc }}
+          cd services/${{ matrix.svc }}
           go test -v ./... -coverprofile=coverage.txt -covermode=atomic
 
