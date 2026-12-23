@@ -3,7 +3,12 @@ on:
   push:
 
 jobs:
-  test-auth:
+  go-test:
+    strategy:
+      matrix:
+        svc:
+          - auth
+          - url-shortner
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -15,12 +20,12 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd apps/auth
+          cd apps/${{ matrix.svc }}
           go mod download
           go mod verify
 
       - name: Run tests
         run: |
-          cd apps/auth
+          cd apps/${{ matrix.svc }}
           go test -v ./... -coverprofile=coverage.txt -covermode=atomic
 
