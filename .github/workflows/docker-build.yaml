@@ -43,8 +43,8 @@ jobs:
       context: services/${{ matrix.svc }}
       build-args: |
         VERSION=${{ needs.git-tag-version.outputs.version }}
-      secrets:
-        registry-auths: |
-          - registry: ghcr.io
-            username: ${{ github.actor }}
-            password: ${{ secrets.GITHUB_TOKEN }}
+    secrets:
+      registry-auths: |
+        - registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
