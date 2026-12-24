@@ -13,7 +13,7 @@ spec:
       - name: o11y
         issuer: o11y
         remoteJWKS:
-          uri: http://auth.apps:8080/.well-known/jwks.json
+          uri: http://auth.services:8080/.well-known/jwks.json
   authorization:
     defaultAction: Deny
     rules:

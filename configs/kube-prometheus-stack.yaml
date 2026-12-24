@@ -16,7 +16,7 @@ prometheus:
         - o11y.local
       parentRefs:
         - name: o11y-gateway
-          namespace: apps
+          namespace: services
           sectionName: https
       matches:
         - path:
@@ -34,7 +34,7 @@ alertmanager:
         - o11y.local
       parentRefs:
         - name: o11y-gateway
-          namespace: apps
+          namespace: services
           sectionName: https
       matches:
         - path:

@@ -29,7 +29,7 @@ jobs:
       - run: terraform apply -auto-approve
       - name: Post deploy smoke tests
         run: |
-          ADDR=$(kubectl get gateway o11y-gateway -o=jsonpath='{.status.addresses[0].value}' -n apps)
+          ADDR=$(kubectl get gateway o11y-gateway -o=jsonpath='{.status.addresses[0].value}' -n services)
           printf "\n$ADDR o11y.local\n" | sudo tee -a /etc/hosts > /dev/null
           printf "\n$ADDR api.o11y.local\n" | sudo tee -a /etc/hosts > /dev/null
           cd tests/smoke

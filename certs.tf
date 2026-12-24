@@ -28,7 +28,7 @@ resource "tls_self_signed_cert" "o11y" {
 resource "kubernetes_secret" "gateway-certs" {
   metadata {
     name      = "gateway-certs"
-    namespace = "apps"
+    namespace = "services"
   }
 
   type = "kubernetes.io/tls"

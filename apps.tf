@@ -1,14 +1,14 @@
-resource "kubernetes_namespace" "apps_namespace" {
+resource "kubernetes_namespace" "services_namespace" {
   metadata {
-    name = "apps"
+    name = "services"
   }
 }
 
 resource "helm_release" "gateway" {
   name = "gateway"
-  chart = "${path.module}/apps/gateway/charts"
+  chart = "${path.module}/services/gateway/charts"
   version = "1.0.0"
-  namespace = "apps"
+  namespace = "services"
   depends_on = [
     helm_release.envoy-gateway
   ]
@@ -16,25 +16,25 @@ resource "helm_release" "gateway" {
 
 resource "helm_release" "landing" {
   name      = "landing"
-  chart     = "${path.module}/apps/landing/charts"
+  chart     = "${path.module}/services/landing/charts"
   version   = "0.1.0"
-  namespace = "apps"
+  namespace = "services"
   depends_on = [ helm_release.gateway ]
 }
 
 resource "helm_release" "url-shortner" {
   name      = "url-shortner"
-  chart     = "${path.module}/apps/url-shortner/charts"
+  chart     = "${path.module}/services/url-shortner/charts"
   version   = "0.1.0"
-  namespace = "apps"
+  namespace = "services"
   depends_on = [ helm_release.gateway ]
 }
 
 resource "helm_release" "auth" {
   name      = "auth"
-  chart     = "${path.module}/apps/auth/charts"
+  chart     = "${path.module}/services/auth/charts"
   version   = "0.1.0"
-  namespace = "apps"
+  namespace = "services"
   depends_on = [
     helm_release.gateway,
     data.external.keygen,
