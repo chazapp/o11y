@@ -34,7 +34,7 @@ jobs:
       output: image
       push: true
       platforms: linux/amd64,linux/arm64
-      meta-images: chazapp/o11y/${{ matrix.svc }}
+      meta-images: ghcr.io/chazapp/o11y/${{ matrix.svc }}
       meta-tags: |
         type=ref,event=branch
         type=ref,event=pr
