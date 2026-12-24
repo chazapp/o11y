@@ -8,12 +8,6 @@ COPY . .
 ENV CGO_ENABLED=0
 RUN go build -ldflags="-X main.Version=$VERSION" -o url-shortner cmd/main.go
 
-FROM alpine:3.22.1
-WORKDIR /app
+FROM gcr.io/distroless/static-debian13
 COPY --from=builder /app/url-shortner /app/url-shortner
-RUN adduser -D -H -h /app appuser
-RUN chown -R appuser:appuser /app
-EXPOSE 8080
-USER appuser
 ENTRYPOINT ["/app/url-shortner"]
-

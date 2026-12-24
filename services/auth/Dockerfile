@@ -8,12 +8,7 @@ COPY . .
 ENV CGO_ENABLED=0
 RUN go build  -ldflags="-X main.Version=$VERSION" -o auth cmd/main.go
 
-FROM alpine:3.22.1
-WORKDIR /app
+FROM gcr.io/distroless/static-debian13
 COPY --from=builder /app/auth /app/auth
-RUN adduser -D -H -h /app appuser
-RUN chown -R appuser:appuser /app
-EXPOSE 8080
-USER appuser
 ENTRYPOINT ["/app/auth"]
 
