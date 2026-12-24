@@ -52,7 +52,7 @@ jobs:
       - name: Build and push Docker 
         uses: docker/build-push-action@v7
         with:
-          context: ./apps/${{ matrix.svc }}
+          context: ./services/${{ matrix.svc }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
