@@ -43,8 +43,8 @@ func main() {
 					port := cmd.Int("port")
 					host := cmd.String("host")
 					db := cmd.String("db")
-					http.Run(ctx, port, host, db)
-					return nil
+					err := http.Run(ctx, port, host, db)
+					return err
 				},
 			},
 		},

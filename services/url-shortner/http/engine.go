@@ -30,12 +30,15 @@ type CreateShortLinkRequest struct {
 func NewURLShortnerRouter(dbConn string) *URLShortnerRouter {
 	db, err := gorm.Open(postgres.Open(dbConn), &gorm.Config{})
 	if err != nil {
-		log.Error().Err(err).Msg("gorm: failed to connect to database")
+		log.Fatal().Err(err).Msg("gorm: failed to connect to database")
 	}
 	if err := db.Use(tracing.NewPlugin(tracing.WithoutMetrics())); err != nil {
 		log.Fatal().Err(err).Msg("gorm: failed to enable tracing plugin")
 	}
-	db.AutoMigrate(&models.ShortLink{})
+	err = db.AutoMigrate(&models.ShortLink{})
+	if err != nil {
+		log.Fatal().Err(err).Msg("gorm: failed to migrate database")
+	}
 	return &URLShortnerRouter{
 		db: db,
 	}
