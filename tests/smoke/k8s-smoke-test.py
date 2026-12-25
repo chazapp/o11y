@@ -20,6 +20,8 @@ def test_services():
     r = requests.get(f"https://api.o11y.local/short/s/{short_url}", headers={"Authorization": f"Bearer {jwt}"}, verify=False, allow_redirects=False)
     assert r.status_code == 301
     assert r.headers.get("location") == url
+    r = requests.get(f"https://o11y.local/", verify=False)
+    r.raise_for_status()
 
 def test_tools():
     r = requests.get("https://o11y.local/grafana", verify=False)
