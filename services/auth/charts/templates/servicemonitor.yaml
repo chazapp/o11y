@@ -18,6 +18,6 @@ spec:
       interval: 30s
   relabelings:
     - targetLabel: service
-      replacement: "auth"
+      replacement: {{ .Release.Name }}
       action: replace
 {{- end }}
