@@ -3,6 +3,9 @@ prometheus:
     enabled: false # Ingress are managed by the Gateway chart
   prometheusSpec:
     serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    podMonitorNamespaceSelector: {}
+
     enableRemoteWriteReceiver: true
     retention: 7d
     routePrefix: /prometheus

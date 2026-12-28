@@ -1,0 +1,21 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: envoy-gateway
+  namespace: gw-system
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gateway-helm
+      app.kubernetes.io/instance: envoy-gateway
+  namespaceSelector:
+    matchNames:
+      - gw-system
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s
+  relabelings:
+    - targetLabel: service
+      replacement: envoy-gateway
+      action: replace
