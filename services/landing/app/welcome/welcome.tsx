@@ -108,7 +108,7 @@ export function Welcome() {
 
 const resources = [
   {
-    href: "https://grafana.o11y.local",
+    href: "https://o11y.local/grafana",
     text: "Grafana",
     icon: (
       <img
@@ -119,7 +119,7 @@ const resources = [
     ),
   },
   {
-    href: "https://prometheus.o11y.local",
+    href: "https://o11y.local/prometheus",
     text: "Prometheus",
     icon: (
       <img
