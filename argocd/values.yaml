@@ -122,20 +122,26 @@ apps:
       automated:
         enabled: true
 
-  # url-shortner:
-  #   namespace: services
-  #   source:
-  #     repoURL: https://github.com/chazapp/o11y
-  #     targetRevision: master
-  #     path: services/url-shortner/charts
-  #     helm:
-  #       releaseName: url-shortner
+  url-shortner:
+    namespace: services
+    source:
+      repoURL: https://github.com/chazapp/o11y
+      targetRevision: master
+      path: services/url-shortner/charts
+      helm:
+        releaseName: url-shortner
+    syncPolicy:
+      automated:
+        enabled: true
 
-  # landing:
-  #   namespace: services
-  #   source:
-  #     repoURL: https://github.com/chazapp/o11y
-  #     targetRevision: master
-  #     path: services/landing/charts
-  #     helm:
-  #       releaseName: landing
+  landing:
+    namespace: services
+    source:
+      repoURL: https://github.com/chazapp/o11y
+      targetRevision: master
+      path: services/landing/charts
+      helm:
+        releaseName: landing
+    syncPolicy:
+      automated:
+        enabled: true
