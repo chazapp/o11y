@@ -118,6 +118,9 @@ apps:
       path: services/auth/charts
       helm:
         releaseName: auth
+    syncPolicy:
+      automated:
+        enabled: true
 
   # url-shortner:
   #   namespace: services
