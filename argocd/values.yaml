@@ -49,7 +49,6 @@ apps:
         enabled: true
       syncOptions:
         - ServerSideApply=true
-
   loki:
     namespace: monitoring
     sources:
@@ -89,7 +88,7 @@ apps:
         chart: minio
         targetRevision: 5.4.0
         helm:
-          releaseName: mionio
+          releaseName: minio
           valueFiles:
             - $values/configs/minio.yaml
       - repoURL: https://github.com/chazapp/o11y
@@ -98,7 +97,17 @@ apps:
     syncPolicy:
       automated:
         enabled: true
-    
+  metrics-server:
+    namespace: monitoring
+    source:
+      repoURL: https://kubernetes-sigs.github.io/metrics-server
+      chart: metrics-server
+      targetRevision: 3.14.0
+      helm:
+        releaseName: metrics-server
+        valuesObject:
+          args:
+            - --kubelet-insecure-tls
   gateway:
     namespace: services
     source:

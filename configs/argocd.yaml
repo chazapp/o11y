@@ -1,0 +1,28 @@
+global:
+  domain: o11y.local
+
+configs:
+  secret:
+    argocdServerAdminPassword: "$2a$10$jf9OfAfPF8/oSPo9FiWm3u2qSS1uE.RpDiCvySD9tEPxBQUBUtVPG"
+  params:
+    server.rootpath: "/argocd"
+    server.basehref: "/argocd"
+    server.insecure: true
+  cm:
+    url: https://o11y.local
+
+server:
+  httproute:
+    enabled: true
+    hostnames:
+      - o11y.local
+    parentRefs:
+      - name: o11y-gateway
+        namespace: services
+        sectionName: https
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /argocd
+

@@ -16,6 +16,10 @@ terraform {
           source = "hashicorp/external"
           version = "2.3.5"
         }
+        kubectl = {
+        source  = "gavinbunney/kubectl"
+        version = "1.19.0"
+        }
     }
 }
 
@@ -35,4 +39,9 @@ provider "tls" {
 }
 
 provider "external" {
+}
+
+provider "kubectl" {
+    config_path = "~/.kube/config"
+    config_context = "minikube"
 }

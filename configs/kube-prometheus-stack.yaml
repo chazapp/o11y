@@ -5,7 +5,6 @@ prometheus:
     serviceMonitorSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false
     podMonitorNamespaceSelector: {}
-
     enableRemoteWriteReceiver: true
     retention: 7d
     routePrefix: /prometheus

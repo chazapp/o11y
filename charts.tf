@@ -1,128 +1,51 @@
-resource "kubernetes_namespace" "tools_namespace" {
-  metadata {
-    name = var.tools_namespace
-  }
+resource "helm_release" "envoy-gateway" {
+  name = "envoy-gateway"
+  repository = "oci://docker.io/envoyproxy"
+  chart = "gateway-helm"
+  version = "1.10.1"
+ 
+  namespace = var.gw_namespace
 }
 
-resource "kubernetes_namespace" "eg-namespace" {
-  metadata {
-    name = var.gw_namespace
-  }
-}
+resource "helm_release" "argocd" {
+  name       = "argocd"
+  repository = "https://argoproj.github.io/argo-helm"
+  chart      = "argo-cd"
+  version    = "10.20.14"
 
-resource "helm_release" "metrics-server" {
-  name       = "metrics-server"
-  repository = "https://kubernetes-sigs.github.io/metrics-server"
-  chart      = "metrics-server"
-  version    = "3.14.0"
-
-  namespace =  var.tools_namespace
-
-  set_list {
-    name = "args"
-    value = [
-      "--kubelet-insecure-tls"
-    ]
-  }
-}
-
-resource "helm_release" "kube-prometheus-stack" {
-  name       = "kube-prometheus-stack"
-  repository = "https://prometheus-community.github.io/helm-charts"
-  chart      = "kube-prometheus-stack"
-  version    = "96.3.0"
+  namespace =  var.argocd_namespace
   
-  namespace  = var.tools_namespace
-
   values = [
-    var.kube-prometheus-stack-override != null ? var.kube-prometheus-stack-override : "${file("${path.module}/configs/kube-prometheus-stack.yaml")}"
+    "${file("${path.module}/configs/argocd.yaml")}",
   ]
 
-  depends_on = [ 
-    helm_release.envoy-gateway
-   ]
+  depends_on = [ helm_release.envoy-gateway ]
 }
 
 
-resource "helm_release" "grafana" {
-  name       = "grafana"
-  repository = "https://grafana-community.github.io/helm-charts"
-  chart      = "grafana"
-  version    = "15.1.0"
-
-  namespace  = var.tools_namespace
-
-  values = [
-    var.grafana-override != null ? var.grafana-override : "${file("${path.module}/configs/grafana.yaml")}"
-  ]
-  depends_on = [
-    helm_release.kube-prometheus-stack
-  ]
-}
-
-resource "helm_release" "loki" {
-  name       = "loki"
-  repository = "https://grafana-community.github.io/helm-charts"
-  chart      = "loki"
-  version    = "22.6.0"
-
-  namespace  = var.tools_namespace
-
-  values = [
-    var.loki-override != null ? var.loki-override : "${file("${path.module}/configs/loki.yaml")}"
-  ]
-  depends_on = [
-    helm_release.kube-prometheus-stack
-  ]
-}
-
-resource "helm_release" "minio" {
-  name       = "minio"
-  repository = "https://charts.min.io/"
-  chart      = "minio"
-  version    = "5.4.0"
-
-  namespace  = var.tools_namespace
-
-  values = [
-    var.minio-override != null ? var.minio-override : "${file("${path.module}/configs/minio.yaml")}"
-  ]
-  depends_on = [
-    helm_release.kube-prometheus-stack
-  ]
-}
-
-resource "helm_release" "tempo" {
-  name       = "tempo"
-  repository = "https://grafana.github.io/helm-charts/"
-  chart      = "tempo"
-  version    = "1.9.0"
-
-  namespace  = var.tools_namespace
-
-  values = [
-    var.tempo-override != null ? var.tempo-override : "${file("${path.module}/configs/tempo.yaml")}"
-  ]
-
-  depends_on = [
-    helm_release.kube-prometheus-stack
-  ]
-}
-
-resource "helm_release" "alloy" {
-  name    = "alloy"
-  repository = "https://grafana.github.io/helm-charts/"
-  chart      = "alloy"
-  version    = "1.5.1"
-  namespace = var.tools_namespace
-
-  values = [
-    "${file("${path.module}/configs/alloy/alloy.yaml")}",
-  ]
-  depends_on = [ 
-    kubernetes_config_map.alloy-config,
-    helm_release.kube-prometheus-stack
-   ]
+resource "kubectl_manifest" "appofapps" {
+  yaml_body =  <<YAML
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app-of-apps
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/chazapp/o11y
+    targetRevision: master
+    path: argocd
+    helm:
+      releaseName: app-of-apps 
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      enabled: true
+YAML
+  depends_on = [ helm_release.argocd ]
 }
 
 resource "kubernetes_config_map" "alloy-config" {
@@ -135,11 +58,3 @@ resource "kubernetes_config_map" "alloy-config" {
   }
 }
 
-resource "helm_release" "envoy-gateway" {
-  name = "envoy-gateway"
-  repository = "oci://docker.io/envoyproxy"
-  chart = "gateway-helm"
-  version = "1.10.1"
- 
-  namespace = var.gw_namespace
-}

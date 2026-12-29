@@ -4,6 +4,12 @@ variable "tools_namespace" {
     default = "monitoring"
 }
 
+variable "argocd_namespace" {
+    description = "Namespace to install argocd"
+    type = string
+    default = "argocd"
+}
+
 variable "gw_namespace" {
     description = "Namespace to install gateway controllers"
     type = string
