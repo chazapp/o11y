@@ -37,9 +37,4 @@ postgresql:
 
 extraEnv: []
 
-secrets:
-  jwt:
-    privateKey: |
-      # Base64 encoded private key will go here
-    publicKey: |
-      # Base64 encoded public key will go here
+# Secret containing JWT keys is provisoned via terraform 
