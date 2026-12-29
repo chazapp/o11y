@@ -8,7 +8,7 @@ apps:
         helm:
           releaseName: grafana
           valueFiles:
-            - $values/configs/grafana.yaml
+            - $values/services/tools/grafana.yaml
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
@@ -24,7 +24,7 @@ apps:
         helm:
           releaseName: alloy
           valueFiles:
-            - $values/configs/alloy.yaml
+            - $values/services/tools/alloy.yaml
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
@@ -40,7 +40,7 @@ apps:
         helm:
           releaseName: kube-prometheus-stack
           valueFiles:
-            - $values/configs/kube-prometheus-stack.yaml
+            - $values/services/tools/kube-prometheus-stack.yaml
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
@@ -58,7 +58,7 @@ apps:
         helm:
           releaseName: loki
           valueFiles:
-            - $values/configs/loki.yaml
+            - $values/services/tools/loki.yaml
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
@@ -74,7 +74,7 @@ apps:
         helm:
           releaseName: tempo
           valueFiles:
-            - $values/configs/tempo.yaml
+            - $values/services/tools/tempo.yaml
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
@@ -90,7 +90,7 @@ apps:
         helm:
           releaseName: minio
           valueFiles:
-            - $values/configs/minio.yaml
+            - $values/services/tools/minio.yaml
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
