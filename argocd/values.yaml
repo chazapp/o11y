@@ -12,6 +12,9 @@ apps:
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
+    syncPolicy:
+      automated:
+        enabled: true
   alloy:
     namespace: monitoring
     sources:
@@ -25,6 +28,9 @@ apps:
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
+    syncPolicy:
+      automated:
+        enabled: true
   kube-prometheus-stack:
     namespace: monitoring
     sources:
@@ -38,6 +44,12 @@ apps:
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
+    syncPolicy:
+      automated:
+        enabled: true
+      syncOptions:
+        - ServerSideApply=true
+
   loki:
     namespace: monitoring
     sources:
@@ -51,6 +63,9 @@ apps:
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
+    syncPolicy:
+      automated:
+        enabled: true
   tempo:
     namespace: monitoring
     sources:
@@ -64,6 +79,9 @@ apps:
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
+    syncPolicy:
+      automated:
+        enabled: true
   minio:
     namespace: monitoring
     sources:
@@ -77,6 +95,9 @@ apps:
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values
+    syncPolicy:
+      automated:
+        enabled: true
     
   gateway:
     namespace: services
@@ -86,7 +107,9 @@ apps:
       path: services/gateway/charts
       helm:
         releaseName: gateway
-
+    syncPolicy:
+      automated:
+        enabled: true
   # auth:
   #   namespace: services
   #   source:

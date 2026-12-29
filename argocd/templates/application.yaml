@@ -9,14 +9,19 @@ metadata:
     - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
-  {{- if $v.sources }}
+  {{- with $v.sources }}
   sources:
     {{- toYaml $v.sources | nindent 4 }}
-  {{- else if $v.source }}
+  {{- end }}
+  {{- with $v.source }}
   source:
     {{- toYaml $v.source | nindent 4 }}
   {{- end }}
   destination:
     server: https://kubernetes.default.svc
     namespace: {{ $v.namespace }}
+  {{- with $v.syncPolicy }}
+  syncPolicy:
+    {{- toYaml $v.syncPolicy | nindent 4 }}
+  {{- end }}
 {{- end }}
