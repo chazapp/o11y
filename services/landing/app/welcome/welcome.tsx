@@ -1,6 +1,7 @@
 import o11yLogo from "./logo.png"
 import grafanaLogo from "./grafana.svg"
 import prometheusLogo from "./prometheus.svg"
+import argocdLogo from "./argocd.svg"
 import { useContext, useEffect, useState } from "react";
 import { appContext } from "~/context";
 
@@ -126,6 +127,17 @@ const resources = [
         width="24"
         height="20"
         src={prometheusLogo}
+      />
+    ),
+  },
+  {
+    href: "https://o11y.local/argocd",
+    text: "ArgoCD",
+    icon: (
+      <img
+        width="24"
+        height="20"
+        src={argocdLogo}
       />
     ),
   }
