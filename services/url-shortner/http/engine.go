@@ -68,6 +68,12 @@ func Run(ctx context.Context, port int, host string, db string) error {
 	if err != nil {
 		return fmt.Errorf("failed to create Observability middleware: %v", err)
 	}
+	srv := &http.Server{
+		Addr:    fmt.Sprintf("%s:%d", host, port),
+		Handler: engine,
+	}
+	shutdownFuncs = append(shutdownFuncs, srv.Shutdown)
+	defer Shutdown(shutdownFuncs)
 
 	engine.Use(o11yMW)
 	engine.Use(gin.Recovery())
@@ -82,12 +88,6 @@ func Run(ctx context.Context, port int, host string, db string) error {
 	})
 	engine.POST("/", urlShortnerRouter.CreateShortLink)
 	engine.GET("/s/:short_url", urlShortnerRouter.GetShortLink)
-	srv := &http.Server{
-		Addr:    fmt.Sprintf("%s:%d", host, port),
-		Handler: engine,
-	}
-	shutdownFuncs = append(shutdownFuncs, srv.Shutdown)
-	defer Shutdown(shutdownFuncs)
 
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()
