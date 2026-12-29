@@ -27,21 +27,24 @@ type CreateShortLinkRequest struct {
 	URL string `json:"url"`
 }
 
-func NewURLShortnerRouter(dbConn string) *URLShortnerRouter {
+func NewURLShortnerRouter(dbConn string) (*URLShortnerRouter, error) {
 	db, err := gorm.Open(postgres.Open(dbConn), &gorm.Config{})
 	if err != nil {
-		log.Fatal().Err(err).Msg("gorm: failed to connect to database")
+		log.Err(err).Msg("gorm: failed to connect to database")
+		return nil, err
 	}
 	if err := db.Use(tracing.NewPlugin(tracing.WithoutMetrics())); err != nil {
-		log.Fatal().Err(err).Msg("gorm: failed to enable tracing plugin")
+		log.Err(err).Msg("gorm: failed to enable tracing plugin")
+		return nil, err
 	}
 	err = db.AutoMigrate(&models.ShortLink{})
 	if err != nil {
-		log.Fatal().Err(err).Msg("gorm: failed to migrate database")
+		log.Err(err).Msg("gorm: failed to enable tracing plugin")
+		return nil, err
 	}
 	return &URLShortnerRouter{
 		db: db,
-	}
+	}, nil
 }
 
 func Shutdown(shutdownFuncs []func(context.Context) error) {
@@ -69,7 +72,10 @@ func Run(ctx context.Context, port int, host string, db string) error {
 	engine.Use(o11yMW)
 	engine.Use(gin.Recovery())
 
-	urlShortnerRouter := NewURLShortnerRouter(db)
+	urlShortnerRouter, err := NewURLShortnerRouter(db)
+	if err != nil {
+		return err
+	}
 
 	engine.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
