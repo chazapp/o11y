@@ -110,14 +110,14 @@ apps:
     syncPolicy:
       automated:
         enabled: true
-  # auth:
-  #   namespace: services
-  #   source:
-  #     repoURL: https://github.com/chazapp/o11y
-  #     targetRevision: master
-  #     path: services/auth/charts
-  #     helm:
-  #       releaseName: auth
+  auth:
+    namespace: services
+    source:
+      repoURL: https://github.com/chazapp/o11y
+      targetRevision: master
+      path: services/auth/charts
+      helm:
+        releaseName: auth
 
   # url-shortner:
   #   namespace: services
