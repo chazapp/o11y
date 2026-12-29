@@ -1,0 +1,22 @@
+{{- range $k, $v := .Values.apps }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ $k }}
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  {{- if $v.sources }}
+  sources:
+    {{- toYaml $v.sources | nindent 4 }}
+  {{- else if $v.source }}
+  source:
+    {{- toYaml $v.source | nindent 4 }}
+  {{- end }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ $v.namespace }}
+{{- end }}

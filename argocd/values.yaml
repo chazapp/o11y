@@ -1,0 +1,115 @@
+apps:
+  grafana:
+    namespace: monitoring
+    sources:
+      - repoURL: https://grafana-community.github.io/helm-charts
+        chart: grafana
+        targetRevision: 15.1.0
+        helm:
+          releaseName: grafana
+          valueFiles:
+            - $values/configs/grafana.yaml
+      - repoURL: https://github.com/chazapp/o11y
+        targetRevision: master
+        ref: values
+  alloy:
+    namespace: monitoring
+    sources:
+      - repoURL: https://grafana.github.io/helm-charts/
+        chart: alloy
+        targetRevision: 1.17.0
+        helm:
+          releaseName: alloy
+          valueFiles:
+            - $values/configs/alloy.yaml
+      - repoURL: https://github.com/chazapp/o11y
+        targetRevision: master
+        ref: values
+  kube-prometheus-stack:
+    namespace: monitoring
+    sources:
+      - repoURL: https://prometheus-community.github.io/helm-charts
+        chart: kube-prometheus-stack
+        targetRevision: 96.3.0
+        helm:
+          releaseName: kube-prometheus-stack
+          valueFiles:
+            - $values/configs/kube-prometheus-stack.yaml
+      - repoURL: https://github.com/chazapp/o11y
+        targetRevision: master
+        ref: values
+  loki:
+    namespace: monitoring
+    sources:
+      - repoURL: https://grafana-community.github.io/helm-charts
+        chart: loki
+        targetRevision: 22.6.0
+        helm:
+          releaseName: loki
+          valueFiles:
+            - $values/configs/loki.yaml
+      - repoURL: https://github.com/chazapp/o11y
+        targetRevision: master
+        ref: values
+  tempo:
+    namespace: monitoring
+    sources:
+      - repoURL: https://grafana-community.github.io/helm-charts
+        chart: tempo
+        targetRevision: 3.2.2
+        helm:
+          releaseName: tempo
+          valueFiles:
+            - $values/configs/tempo.yaml
+      - repoURL: https://github.com/chazapp/o11y
+        targetRevision: master
+        ref: values
+  minio:
+    namespace: monitoring
+    sources:
+      - repoURL: https://charts.min.io/
+        chart: minio
+        targetRevision: 5.4.0
+        helm:
+          releaseName: mionio
+          valueFiles:
+            - $values/configs/minio.yaml
+      - repoURL: https://github.com/chazapp/o11y
+        targetRevision: master
+        ref: values
+    
+  gateway:
+    namespace: services
+    source:
+      repoURL: https://github.com/chazapp/o11y
+      targetRevision: master
+      path: services/gateway/charts
+      helm:
+        releaseName: gateway
+
+  # auth:
+  #   namespace: services
+  #   source:
+  #     repoURL: https://github.com/chazapp/o11y
+  #     targetRevision: master
+  #     path: services/auth/charts
+  #     helm:
+  #       releaseName: auth
+
+  # url-shortner:
+  #   namespace: services
+  #   source:
+  #     repoURL: https://github.com/chazapp/o11y
+  #     targetRevision: master
+  #     path: services/url-shortner/charts
+  #     helm:
+  #       releaseName: url-shortner
+
+  # landing:
+  #   namespace: services
+  #   source:
+  #     repoURL: https://github.com/chazapp/o11y
+  #     targetRevision: master
+  #     path: services/landing/charts
+  #     helm:
+  #       releaseName: landing

@@ -1,0 +1,9 @@
+{{- range $k := .Values.namespaces }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $k }}
+  labels:
+    name: {{ $k }}
+{{- end }}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: argocd-apps
+description: A Helm chart to install ArgoCD Apps via AppOfApps pattern
+type: application
+version: 0.1.0
+appVersion: "0.0.1"
