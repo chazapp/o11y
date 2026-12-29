@@ -108,6 +108,9 @@ apps:
         valuesObject:
           args:
             - --kubelet-insecure-tls
+    syncPolicy:
+      automated:
+        enabled: true
   gateway:
     namespace: services
     source:
