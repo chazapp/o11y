@@ -16,7 +16,7 @@ resource "helm_release" "argocd" {
   namespace =  var.argocd_namespace
   
   values = [
-    "${file("${path.module}/configs/argocd.yaml")}",
+    "${file("${path.module}/services/tools/argocd.yaml")}",
   ]
 
   depends_on = [ helm_release.envoy-gateway ]
@@ -35,7 +35,7 @@ spec:
   source:
     repoURL: https://github.com/chazapp/o11y
     targetRevision: master
-    path: argocd
+    path: services/app-of-apps
     helm:
       releaseName: app-of-apps 
   destination:
