@@ -24,7 +24,7 @@ apps:
         helm:
           releaseName: alloy
           valueFiles:
-            - $values/configs/alloy/alloy.yaml
+            - $values/configs/alloy.yaml
       - repoURL: https://github.com/chazapp/o11y
         targetRevision: master
         ref: values

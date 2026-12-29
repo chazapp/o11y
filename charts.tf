@@ -47,14 +47,3 @@ spec:
 YAML
   depends_on = [ helm_release.argocd ]
 }
-
-resource "kubernetes_config_map" "alloy-config" {
-  metadata {
-    name = "alloy-config"
-    namespace = var.tools_namespace
-  }
-  data = {
-    config = "${file("${path.module}/configs/alloy/config.alloy")}"
-  }
-}
-
