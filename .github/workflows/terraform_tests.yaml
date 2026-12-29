@@ -3,7 +3,9 @@ on:
   merge_group:
   push:
     paths:
-      - configs/**
+      - services/tools/**
+      - services/**/charts/**
+      - services/app-of-apps/*
       - '**.tf'
       - .github/workflows/terraform_tests.yaml
 jobs:
