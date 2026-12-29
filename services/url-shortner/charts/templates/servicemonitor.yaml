@@ -4,11 +4,11 @@ kind: ServiceMonitor
 metadata:
   name: {{ .Release.Name }}
   labels:
-    {{- include "auth.labels" . | nindent 4 }}
+    {{- include "url-shortner.labels" . | nindent 4 }}
 spec:
   selector:
     matchLabels:
-      {{- include "auth.selectorLabels" . | nindent 6 }}
+      {{- include "url-shortner.selectorLabels" . | nindent 6 }}
   namespaceSelector:
     matchNames:
       - {{ .Release.Namespace }}
