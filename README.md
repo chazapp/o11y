@@ -4,10 +4,14 @@
 
 A DevOps shop showcase of observability in action.
 
+![Architecture diagram](docs/architecture.svg)
+
 ## tldr
 
 This Terraform project deploys to a local Minikube cluster a production-ready collection of microservices and observability tools.
 The services are made accessible by a Kubernetes Gateway implemented by Envoy.
+
+
 
 ### Gateway
 
