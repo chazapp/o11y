@@ -15,7 +15,7 @@ spec:
     - port: metrics
       path: /metrics
       interval: 30s
-  relabelings:
-    - targetLabel: service
-      replacement: envoy-gateway
-      action: replace
+      relabelings:
+        - targetLabel: service
+          replacement: envoy-gateway
+          action: replace

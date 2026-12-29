@@ -16,8 +16,8 @@ spec:
     - port: ops
       path: /metrics
       interval: 30s
-  relabelings:
-    - targetLabel: service
-      replacement: {{ .Release.Name }}
-      action: replace
+      relabelings:
+        - targetLabel: service
+          replacement: {{ .Release.Name }}
+          action: replace
 {{- end }}
