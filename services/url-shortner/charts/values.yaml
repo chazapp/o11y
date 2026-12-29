@@ -12,6 +12,9 @@ service:
   type: ClusterIP
   port: 8080
 
+serviceMonitor:
+  enabled: true
+
 route:
   main:
     enabled: true
