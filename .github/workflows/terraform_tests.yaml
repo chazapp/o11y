@@ -29,6 +29,7 @@ jobs:
       - run: terraform apply -auto-approve
       - name: Wait for ArgoCD sync
         run: |
+          kubectl wait --for=jsonpath='{.status.sync.status}'=Synced application/app-of-apps -n argocd --timeout=5m
           kubectl wait --for=jsonpath='{.status.sync.status}'=Synced applications --all -n argocd --timeout=5m
           kubectl wait --for=jsonpath='{.status.health.status}'=Healthy applications --all -n argocd --timeout=5m
       - name: Post deploy smoke tests
