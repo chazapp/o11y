@@ -42,11 +42,7 @@ resources:
     memory: 2Gi
   
 consoleIngress:
-  enabled: true
-  path: /
-  hosts:
-    - console.minio.local
-  tls: []
+  enabled: false
 
 metrics:
   serviceMonitor:
