@@ -10,6 +10,10 @@ mcImage:
 mode: standalone
 replicas: 1
 drivesPerNode: 2
+
+rootUser: admin
+rootPassword: password
+
 buckets:
   - name: loki-chunks
     purge: false
