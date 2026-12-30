@@ -57,7 +57,7 @@ datasources:
       - name: Tempo
         uid: tempo
         type: tempo
-        url: http://tempo:3100
+        url: http://tempo:3200
         jsonData:
           tracesToLogsV2:
             datasourceUid: "loki"
