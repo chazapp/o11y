@@ -4,9 +4,9 @@
 
 ## tldr;
 
-<details><summary>Demo</summary>  
-  
-https://github.com/user-attachments/assets/b2a712f8-02e2-468d-91ce-ec9943f712f0
+<details><summary>Video Demo</summary>  
+
+https://github.com/user-attachments/assets/83833543-e81f-41f9-b076-a557c2c08467
 
 </details>
 
