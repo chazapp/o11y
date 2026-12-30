@@ -2,15 +2,26 @@
 
 [![Test installation in Minikube](https://github.com/chazapp/o11y/actions/workflows/terraform_tests.yaml/badge.svg)](https://github.com/chazapp/o11y/actions/workflows/terraform_tests.yaml)
 
-An SRE .
-
-![Architecture diagram](docs/architecture.svg)
-
 ## tldr;
+
+<details><summary>Demo</summary>  
+  
+https://github.com/user-attachments/assets/b2a712f8-02e2-468d-91ce-ec9943f712f0
+
+</details>
+
 
 This Terraform project deploys to a local Minikube cluster a collection of production-ready microservices and observability tools.  
 The services are made accessible over HTTPS by a Kubernetes Gateway implemented by Envoy.  
 The `docs/` directory contains implementation details about various aspects of the project.
+
+
+
+<details><summary>Architecture diagram</summary>
+
+![Architecture diagram](docs/architecture.svg)
+
+</details>
 
 
 ### Usage
